@@ -1,0 +1,62 @@
+---
+title: "Search and filter contacts with async background queries"
+description: "Use real-time text search and category filters together to instantly narrow your contact list in Contact Management App without freezing the UI."
+---
+
+Contact Management App provides two complementary filtering mechanisms: a free-text search box that scans names, phone numbers, and emails, and a category dropdown that limits results to Family, Friends, or Work. Both filters work simultaneously and run in the background to keep the interface responsive.
+
+## Using the search box
+
+The search box is located in the filter bar beneath the action buttons.
+
+<Steps>
+  <Step title="Focus the search box">
+    Click the search field, or press `Ctrl+F` to jump to it from anywhere in the app.
+  </Step>
+  <Step title="Type your query">
+    As you type, the table updates automatically. Search is case-insensitive and matches anywhere in the Name, Phone, or Email columns.
+  </Step>
+  <Step title="Clear the search">
+    Delete the text in the search box to show all contacts again (subject to any active category filter).
+  </Step>
+</Steps>
+
+<Note>
+  Search runs on a background `SwingWorker` thread. If you type quickly, the previous search is automatically cancelled and replaced by the latest query — preventing unnecessary work and UI stuttering on large contact lists.
+</Note>
+
+## Using the category filter
+
+The **Filter by** dropdown sits to the right of the search box.
+
+- **All** — shows every contact (no category restriction)
+- **Family** — shows only contacts in the Family category
+- **Friends** — shows only contacts in the Friends category
+- **Work** — shows only contacts in the Work category
+
+Select a category from the dropdown. The table filters immediately, combining the category restriction with any active text search.
+
+## Combining text and category filters
+
+Both filters are applied together using an AND condition. For example:
+
+- Search text: `john` + Category filter: `Work` → shows only Work contacts whose name, phone, or email contains "john"
+- Search text: empty + Category filter: `Family` → shows all Family contacts
+
+<Tip>
+  When you export contacts using `Ctrl+E` or the **Export CSV** button, only the currently **visible** (filtered) rows are exported — not the full list. Use filters to prepare a targeted export.
+</Tip>
+
+## Sorting the table
+
+Click any column header to sort the table by that column. Click the same header again to reverse the sort order. Sorting and filtering work together — sorting applies to whatever rows are currently visible after filtering.
+
+## Search behavior details
+
+| Behavior | Detail |
+|---|---|
+| Columns searched | Name, Phone, Email |
+| Case sensitivity | Case-insensitive |
+| Match position | Anywhere in the field (not just prefix) |
+| Background execution | Yes — previous search is cancelled on new keystroke |
+| Category filter | Exact match on category label |

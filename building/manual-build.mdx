@@ -1,0 +1,124 @@
+---
+title: "Manual build: compile Contact Management App with javac"
+description: "Compile with javac using the bundled JARs in lib/ — no Maven needed. Covers resource file classpath setup and troubleshooting for common build errors."
+---
+
+The manual build path compiles source files directly with `javac` using the JARs already present in the repository's `lib/` directory. No Maven installation and no internet connection are needed. This is the quickest path to get the application running if you already have Java 17.
+
+## Prerequisites
+
+- Java 17 or later — see [Prerequisites](/building/prerequisites)
+- No Maven required
+
+## Bundled JARs in `lib/`
+
+| File | Purpose |
+|---|---|
+| `lib/flatlaf-3.6.jar` | FlatLaf look-and-feel |
+| `lib/flatlaf-extras-3.6.jar` | FlatLaf extras — `FlatSVGUtils`, `SvgIconLoader` |
+| `lib/jsvg-1.4.0.jar` | SVG rendering engine (required by flatlaf-extras) |
+
+All three JARs must appear on both the compile-time and runtime classpaths.
+
+## Build steps
+
+<Steps>
+  <Step title="Clone the repository and navigate to the project">
+    ```bash
+    git clone <repository-url>
+    ```
+
+    In PowerShell:
+
+    ```powershell
+    Set-Location "C:\path\to\Potes_Freddy_ProgInterfacesG_U3"
+    ```
+  </Step>
+
+  <Step title="Create the output directory">
+    ```powershell
+    New-Item -ItemType Directory -Path .\out -Force
+    ```
+
+    The `-Force` flag prevents an error if `out\` already exists.
+  </Step>
+
+  <Step title="Compile all source packages">
+    ```powershell
+    javac -cp ".\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" `
+          -d .\out `
+          .\src\modelo\*.java `
+          .\src\controlador\*.java `
+          .\src\vista\*.java `
+          .\src\vista\charts\*.java `
+          .\src\vista\i18n\*.java `
+          .\src\vista\theme\*.java
+    ```
+
+    Each source package is listed explicitly. The packages must be compiled in a single `javac` invocation (or at least `modelo` before `controlador` and `vista`) because they have cross-package dependencies.
+
+    <Note>
+    On Linux or macOS, replace `;` with `:` in the `-cp` argument and `/` for `\` in paths.
+    </Note>
+  </Step>
+
+  <Step title="Run the application">
+    ```powershell
+    java -cp ".\out;.\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" vista.ventana
+    ```
+
+    The classpath includes both `.\out` (compiled classes) and all three dependency JARs. The entry point is `vista.ventana`, which contains the `main()` method.
+  </Step>
+</Steps>
+
+## Resource files
+
+The i18n property files and SVG assets are read at runtime from the classpath. With the manual build these files are **not** copied to `out\` automatically — they are loaded from `src\` via a separate classpath entry. To ensure resources are found, add `.\src` to the runtime classpath:
+
+```powershell
+java -cp ".\out;.\src;.\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" vista.ventana
+```
+
+Resource files that matter at runtime:
+
+| Path pattern | Purpose |
+|---|---|
+| `src/i18n/messages_es.properties` | Spanish UI strings |
+| `src/i18n/messages_en.properties` | English UI strings |
+| `src/i18n/messages_pt.properties` | Portuguese UI strings |
+| `src/assets/icons/*.svg` | Toolbar and label icons |
+
+## Complete PowerShell script (from README)
+
+```powershell
+Set-Location "C:\Users\Freddy Potes\IdeaProjects\u1c5_AGC"
+if (!(Test-Path .\out)) { New-Item -ItemType Directory -Path .\out | Out-Null }
+javac -cp ".\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" -d .\out .\src\modelo\*.java .\src\controlador\*.java .\src\vista\*.java .\src\vista\charts\*.java .\src\vista\i18n\*.java .\src\vista\theme\*.java
+java -cp ".\out;.\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" vista.ventana
+```
+
+Copy this block into PowerShell after adjusting the `Set-Location` path to match your local checkout.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="ClassNotFoundException: vista.ventana">
+    The `.\out` directory is not on the classpath or the compilation failed silently. Verify that `.\out\vista\ventana.class` exists after the `javac` step. If it does not, re-run `javac` and check for compiler errors.
+  </Accordion>
+
+  <Accordion title="NoClassDefFoundError: com/formdev/flatlaf/...">
+    One or more JARs from `lib\` are missing from the runtime `-cp` argument. Ensure all three JARs are listed and the paths are correct relative to your working directory.
+  </Accordion>
+
+  <Accordion title="Classpath separator error on Linux or macOS">
+    Windows uses `;` as the classpath separator; Linux and macOS use `:`. Replace every `;` in the `-cp` value with `:` when building outside Windows.
+
+    ```bash
+    java -cp "./out:./lib/flatlaf-3.6.jar:./lib/flatlaf-extras-3.6.jar:./lib/jsvg-1.4.0.jar" vista.ventana
+    ```
+  </Accordion>
+
+  <Accordion title="Contacts are not saved after running on Linux or macOS">
+    `personaDAO` writes to the hardcoded path `c:/gestionContactos/datosContactos.csv`. On non-Windows systems this path is invalid. To fix this, edit `src/modelo/personaDAO.java` and replace the constructor's `new File("c:/gestionContactos")` with a cross-platform path such as `new File(System.getProperty("user.home"), "gestionContactos")`.
+  </Accordion>
+</AccordionGroup>

@@ -1,81 +1,106 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: build and launch Contact Management App"
+description: "Learn how to build and launch Contact Management App in under five minutes using Maven or the manual Java compile path on Windows."
 ---
 
-## Get started in three steps
+This page walks you through building Contact Management App from source and launching it for the first time. You have two options: the recommended Maven build, or a manual compile using the bundled library JARs.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Java 17 or later** — [Download from Adoptium](https://adoptium.net/) or your preferred distribution
+- **Maven 3.6+** (for the Maven build path) — [Download Maven](https://maven.apache.org/download.cgi)
+- A clone of the repository
 
-### Step 2: Deploy your changes
+Verify your Java version:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```bash
+java -version
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+You should see output like `openjdk version "17.x.x"` or later.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Option 1: Build with Maven (recommended)
 
-### Step 3: Go live
+Maven downloads FlatLaf automatically and packages everything into a single JAR.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+<Steps>
+  <Step title="Clone the repository">
+    ```powershell
+    git clone https://github.com/efrain-svg/Potes_Freddy_ProgInterfacesG_U3.git
+    Set-Location Potes_Freddy_ProgInterfacesG_U3
+    ```
+  </Step>
+  <Step title="Build the project">
+    ```powershell
+    mvn clean package
+    ```
+    Maven compiles all source files under `src/` and packages them with the FlatLaf dependency.
+  </Step>
+  <Step title="Run the application">
+    ```powershell
+    java -jar target/u1c5-agc-1.0.0.jar
+    ```
+    The main window opens immediately. Contacts are stored at `c:\gestionContactos\datosContactos.csv`.
+  </Step>
+</Steps>
 
-## Next steps
+## Option 2: Manual compile
 
-Now that you have your docs running, explore these key features:
+Use this path if Maven is not available. The required JARs are bundled in the `lib/` directory.
 
-<CardGroup cols={2}>
+<Steps>
+  <Step title="Create the output directory">
+    ```powershell
+    New-Item -ItemType Directory -Path .\out -Force
+    ```
+  </Step>
+  <Step title="Compile all source files">
+    ```powershell
+    javac -cp ".\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" `
+      -d .\out `
+      .\src\modelo\*.java `
+      .\src\controlador\*.java `
+      .\src\vista\*.java `
+      .\src\vista\charts\*.java `
+      .\src\vista\i18n\*.java `
+      .\src\vista\theme\*.java
+    ```
+  </Step>
+  <Step title="Launch the application">
+    ```powershell
+    java -cp ".\out;.\lib\flatlaf-3.6.jar;.\lib\flatlaf-extras-3.6.jar;.\lib\jsvg-1.4.0.jar" vista.ventana
+    ```
+  </Step>
+</Steps>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+## First launch
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+When the app opens for the first time:
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+1. The `c:\gestionContactos\` directory is created automatically.
+2. An empty `datosContactos.csv` file is initialized with the header row.
+3. The UI loads in Spanish by default. Change the language using the **Language** dropdown in the top-right corner of the Contacts tab.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  The data file path is hardcoded to `c:/gestionContactos/datosContactos.csv`. Make sure the application has write permissions to the C: drive root.
 </Note>
+
+## Add your first contact
+
+<Steps>
+  <Step title="Fill in the form">
+    Enter a name, phone number, and email address in the top form fields. Select a category (Family, Friends, or Work) from the dropdown.
+  </Step>
+  <Step title="Save the contact">
+    Click **New** or press `Ctrl+S`. The contact appears immediately in the table below.
+  </Step>
+  <Step title="Verify persistence">
+    Close and reopen the app. Your contact loads automatically from the CSV file.
+  </Step>
+</Steps>
+
+<Tip>
+  Use `Ctrl+F` to jump directly to the search box and filter your contacts by name, phone, or email.
+</Tip>

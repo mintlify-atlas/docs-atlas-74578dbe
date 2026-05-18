@@ -1,0 +1,83 @@
+---
+title: "Add, edit, and delete contacts with duplicate detection"
+description: "Learn how to create, update, and remove contacts in Contact Management App, including field validation, duplicate detection, and edit-lock behavior."
+---
+
+The Contacts tab is your main workspace for building and maintaining your address book. Every operation — adding, editing, and deleting — goes through the form at the top of the tab and is immediately reflected in the table below.
+
+## Adding a contact
+
+All three text fields (Name, Phone, Email) and a category selection are required before saving.
+
+<Steps>
+  <Step title="Open the Contacts tab">
+    The app opens on the Contacts tab by default. If you navigated away, click the **Contacts** tab at the top.
+  </Step>
+  <Step title="Fill in the form">
+    Enter the contact's **Name**, **Phone**, and **Email** in the top row of input fields. Select a **Category** from the dropdown: Family, Friends, or Work.
+  </Step>
+  <Step title="Mark as favorite (optional)">
+    Check the **Favorite** checkbox if this is a priority contact.
+  </Step>
+  <Step title="Save the contact">
+    Click **New** or press `Ctrl+S`. The app runs duplicate detection in the background — if the email or phone number already exists in your contacts, a warning dialog appears and the contact is not saved.
+  </Step>
+</Steps>
+
+<Note>
+  Duplicate detection checks both email address and phone number. A contact with the same email **or** the same phone as an existing entry is considered a duplicate and will be rejected.
+</Note>
+
+## Editing a contact
+
+<Steps>
+  <Step title="Select a row">
+    Click on the contact you want to edit in the table. The form fields above automatically populate with that contact's data.
+  </Step>
+  <Step title="Or double-click to open for editing">
+    Double-clicking a table row also selects the contact and switches focus to the Name field, ready for edits.
+  </Step>
+  <Step title="Modify the fields">
+    Update any combination of Name, Phone, Email, Category, or Favorite status.
+  </Step>
+  <Step title="Save your changes">
+    Click **Update** or press `Ctrl+S`. Duplicate validation runs in the background before changes are written to disk.
+  </Step>
+</Steps>
+
+<Warning>
+  The app uses an edit lock (`ReentrantLock`) to prevent two simultaneous edits to the same contact. If a background operation is already editing the selected contact, you will see a "Contact is being edited" message. Wait a moment and try again.
+</Warning>
+
+## Deleting a contact
+
+<Steps>
+  <Step title="Select the contact">
+    Click the row in the table for the contact you want to remove. You can also use the keyboard arrow keys to navigate rows.
+  </Step>
+  <Step title="Click Delete or press the Delete key">
+    Click the **Delete** button in the action bar, or press the `Delete` key on your keyboard. You can also right-click the row and choose **Delete contact** from the context menu.
+  </Step>
+  <Step title="Confirm the deletion">
+    A confirmation dialog appears. Click **Yes** to permanently remove the contact. This action writes the updated list immediately to `datosContactos.csv`.
+  </Step>
+</Steps>
+
+## Clearing the form
+
+To start a new entry without saving the current form contents, click **New** when no row is selected, or press `Ctrl+N`. All fields clear and focus returns to the Name field.
+
+## Contact fields reference
+
+| Field | Required | Notes |
+|---|---|---|
+| Name | Yes | Trimmed of leading/trailing spaces |
+| Phone | Yes | Must be unique across all contacts |
+| Email | Yes | Must be unique; case-insensitive comparison |
+| Category | Yes | Family, Friends, or Work |
+| Favorite | No | Defaults to unchecked |
+| Registration date | Auto | Set to today's date on creation; not editable via form |
+
+<Tip>
+  Use the right-click context menu on any table row for quick access to Edit, Delete, Toggle Favorite, and Export Visible — without needing to reach for the buttons.
+</Tip>

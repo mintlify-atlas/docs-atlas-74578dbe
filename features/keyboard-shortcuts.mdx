@@ -1,0 +1,48 @@
+---
+title: "Keyboard shortcuts reference for Contact Management App"
+description: "Complete reference for Contact Management App keyboard shortcuts — save, clear, delete, export, and search contacts without reaching for the mouse."
+---
+
+Contact Management App provides keyboard shortcuts for the most common operations, letting you manage contacts efficiently without switching between mouse and keyboard. All shortcuts work from anywhere in the application window, regardless of which field currently has focus.
+
+## Available shortcuts
+
+| Shortcut | Action | Description |
+|---|---|---|
+| `Ctrl+S` | Save | If a contact row is selected, updates that contact. If nothing is selected, saves a new contact from the form. |
+| `Ctrl+N` | Clear form | Clears all form fields (name, phone, email, category, favorite) and deselects any table row. |
+| `Delete` | Delete selected | Deletes the currently selected contact after a confirmation dialog. |
+| `Ctrl+E` | Export CSV | Opens the Save File dialog to export visible contacts to a CSV file. |
+| `Ctrl+F` | Focus search | Moves focus to the search field and selects its contents, ready for a new search query. |
+
+## Smart save behavior (Ctrl+S)
+
+`Ctrl+S` behaves differently depending on whether a table row is selected:
+
+- **Row selected** → runs **Update** for the selected contact using current form values
+- **No row selected** → runs **Add** using current form values as a new contact
+
+This means you can use `Ctrl+S` as your single save shortcut for both creating and editing contacts.
+
+## Right-click context menu
+
+In addition to keyboard shortcuts, every row in the contacts table has a right-click context menu with the following actions:
+
+<CardGroup cols={2}>
+  <Card title="Edit contact" icon="pen">
+    Loads the contact into the edit form and switches to the Contacts tab.
+  </Card>
+  <Card title="Delete contact" icon="trash">
+    Deletes the contact after a confirmation dialog — same as the Delete key.
+  </Card>
+  <Card title="Toggle favorite" icon="star">
+    Flips the favorite status without opening the edit form.
+  </Card>
+  <Card title="Export visible" icon="file-csv">
+    Exports currently visible (filtered) contacts to CSV — same as Ctrl+E.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Use `Ctrl+F` to jump to the search box, type your query, then use arrow keys to navigate the filtered results. Press `Ctrl+S` to edit the selected contact in one fluid keyboard-only workflow.
+</Tip>

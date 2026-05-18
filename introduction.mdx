@@ -1,0 +1,60 @@
+---
+title: "Contact Management App: a modern Java Swing contacts manager"
+description: "Java Swing desktop app for managing contacts with MVC architecture, multilingual support (ES/EN/PT), CSV persistence, and background SwingWorker operations."
+---
+
+Contact Management App is a Java 17 desktop application that makes managing personal and professional contacts simple and fast. Built with Java Swing and the FlatLaf look-and-feel library, it delivers a modern, accessible UI while keeping all data local — no internet connection or server required.
+
+## What it does
+
+The app lets you organize contacts across three categories (Family, Friends, Work), mark favorites, and search your entire address book in real time. A dedicated Statistics tab gives you instant counts and charts breaking down your contacts by category.
+
+<CardGroup cols={2}>
+  <Card title="Manage contacts" icon="address-book" href="/guide/managing-contacts">
+    Add, edit, and delete contacts with name, phone, email, category, and registration date.
+  </Card>
+  <Card title="Search and filter" icon="magnifying-glass" href="/guide/filtering-search">
+    Find contacts instantly with async text search and category filtering.
+  </Card>
+  <Card title="Statistics dashboard" icon="chart-bar" href="/guide/statistics">
+    Visual bar and pie charts showing contact distribution by category.
+  </Card>
+  <Card title="CSV export" icon="file-csv" href="/features/csv-export">
+    Export your visible contacts to a CSV file for use in other applications.
+  </Card>
+</CardGroup>
+
+## Architecture overview
+
+The application follows a strict Model-View-Controller (MVC) pattern:
+
+| Layer | Class | Responsibility |
+|---|---|---|
+| Model | `modelo.persona` | Contact entity with fields and serialization |
+| Model | `modelo.personaDAO` | File I/O, CSV read/write, export |
+| View | `vista.ventana` | All Swing components and layout |
+| Controller | `controlador.logica_ventana` | Events, validation, i18n, concurrency |
+
+## Technology stack
+
+- **Java 17** — language and runtime
+- **Java Swing** — UI framework
+- **FlatLaf 3.6** — modern look-and-feel library
+- **Maven** — build and dependency management
+- **ResourceBundle** — multilingual support (ES, EN, PT)
+- **SwingWorker + ExecutorService** — background task execution
+
+## Data storage
+
+Contacts are persisted locally in a semicolon-delimited CSV file:
+
+```text
+c:/gestionContactos/datosContactos.csv
+```
+
+The file is created automatically on first launch. Its format is:
+
+```text
+NOMBRE;TELEFONO;EMAIL;CATEGORIA;FAVORITO;FECHA_REGISTRO
+Ana Garcia;555-1234;ana@example.com;FAMILY;true;2024-01-15
+```

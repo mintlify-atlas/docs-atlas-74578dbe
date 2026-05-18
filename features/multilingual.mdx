@@ -1,0 +1,69 @@
+---
+title: "Switch UI language at runtime: Spanish, English, Portuguese"
+description: "Contact Management App supports Spanish, English, and Portuguese. Change the UI language at runtime from the Language dropdown — no restart required."
+---
+
+Contact Management App ships with full multilingual support for Spanish (default), English, and Portuguese (Brazilian). Every label, button, table column header, status message, and chart title updates instantly when you change the language — no restart required.
+
+## Changing the language
+
+<Steps>
+  <Step title="Find the Language dropdown">
+    The **Language** dropdown (`ES`, `EN`, `PT`) is in the top-right corner of the Contacts tab header, next to the section title.
+  </Step>
+  <Step title="Select your language">
+    Click the dropdown and choose your preferred language code:
+    - **ES** — Spanish (default)
+    - **EN** — English
+    - **PT** — Portuguese (pt-BR)
+  </Step>
+  <Step title="The UI updates immediately">
+    All visible text in the app updates at once: tab names, form labels, button labels, table column headers, combo box options, context menu items, status messages, and chart titles.
+  </Step>
+</Steps>
+
+<Note>
+  The selected language is applied for the current session only. The app always starts in Spanish (`ES`) when relaunched.
+</Note>
+
+## What gets translated
+
+| UI element | Example (EN) |
+|---|---|
+| Tab names | Contacts, Statistics |
+| Form labels | Name, Phone, Email, Category, Favorite |
+| Buttons | New, Update, Delete, Export CSV |
+| Category options | Family, Friends, Work |
+| Table columns | Name, Phone, Email, Category, Fav |
+| Context menu | Edit contact, Delete contact, Toggle favorite, Export visible |
+| Status bar messages | Ready, Loading contacts..., Searching..., Contact added |
+| Statistics cards | Total Cnt., Favorites, Family, Friends, Work |
+| Chart titles | Contacts by category, Contacts distribution |
+| Date format | Locale-aware date formatting (e.g., Jan 15, 2024 in EN) |
+
+## Translation files
+
+Messages are loaded from Java `.properties` files bundled in the `src/i18n/` directory:
+
+```
+src/i18n/messages_es.properties   (Spanish)
+src/i18n/messages_en.properties   (English)
+src/i18n/messages_pt.properties   (Portuguese)
+```
+
+Each file maps a key to a translated string. For example:
+
+```properties messages_en.properties
+app.title=Contact Management
+button.add=New
+button.update=Update
+cat.family=Family
+cat.friends=Friends
+cat.work=Work
+status.ready=Ready
+stats.total=Total Cnt.
+```
+
+## Date formatting
+
+When you switch languages, the date displayed in the status bar and statistics panel adapts to the locale's date format conventions using Java's `Locale`-aware date formatting. This means dates appear in the natural format for each language region.

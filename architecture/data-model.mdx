@@ -1,0 +1,178 @@
+---
+title: "Contact data model: persona class and CSV persistence"
+description: "Reference for persona and personaDAO — contact fields, constructors, CSV serialization, semicolon-delimited file format, and backward-compatible file parsing."
+---
+
+Contact Management App stores every contact as a `persona` object in memory and persists the contact list as a semicolon-delimited CSV file on disk. This page documents the `persona` entity—its fields, constructors, and serialization methods—and the `personaDAO` data-access object that manages the CSV file.
+
+## `persona` fields
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `nombre` | `String` | Yes | `""` | Contact's full name. Trimmed and null-guarded by `limpiar()`. |
+| `telefono` | `String` | Yes | `""` | Phone number stored as a string to preserve leading zeros and formatting. |
+| `email` | `String` | Yes | `""` | Email address. |
+| `categoria` | `String` | Yes | `""` | One of the three category codes: `FAMILY`, `FRIENDS`, or `WORK`. |
+| `favorito` | `boolean` | No | `false` | Whether the contact is marked as a favourite. |
+| `fechaRegistro` | `LocalDate` | No | today | Date the contact was first added. Set to `LocalDate.now()` when not supplied. |
+
+<Note>
+All string fields pass through the private `limpiar(String)` method, which trims whitespace and converts `null` to an empty string. This prevents malformed CSV lines caused by accidental null values.
+</Note>
+
+## Constructors
+
+```java persona.java
+// Default constructor — all strings empty, favorito=false, fechaRegistro=today
+persona()
+
+// Standard constructor — fechaRegistro set to LocalDate.now()
+persona(String nombre, String telefono, String email,
+        String categoria, boolean favorito)
+
+// Full constructor — explicit fechaRegistro (used when loading from CSV)
+persona(String nombre, String telefono, String email,
+        String categoria, boolean favorito, LocalDate fechaRegistro)
+```
+
+The full constructor is used exclusively by `personaDAO.leerArchivo()` when reconstructing contacts from the 6-column CSV format. The standard constructor is used when the user creates a new contact through the UI.
+
+## Serialization methods
+
+### `datosContacto()` — CSV serialization
+
+Returns a semicolon-delimited string suitable for appending to the CSV file:
+
+```java persona.java
+public String datosContacto() {
+    return String.format("%s;%s;%s;%s;%s;%s",
+        nombre, telefono, email, categoria, favorito, fechaRegistro);
+}
+```
+
+**Output format:**
+
+```text
+Ana García;+34 612 345 678;ana@example.com;FAMILY;true;2024-03-15
+```
+
+The fields map to the CSV header `NOMBRE;TELEFONO;EMAIL;CATEGORIA;FAVORITO;FECHA_REGISTRO`.
+
+### `comoFilaTabla()` — JTable row
+
+Returns an `Object[]` that the controller inserts directly into the `DefaultTableModel`:
+
+```java persona.java
+public Object[] comoFilaTabla() {
+    return new Object[] {
+        nombre,
+        telefono,
+        email,
+        categoria,
+        favorito ? "★" : "☆"   // star character for visual favourite indicator
+    };
+}
+```
+
+The table displays five visible columns. `fechaRegistro` is not shown in the table but is preserved in the in-memory `persona` object and written back to disk on every save.
+
+## Category codes
+
+The application uses three stable category codes internally. Display names are provided in three languages and mapped to codes by `personaDAO.normalizarCategoria()`.
+
+| Code | Spanish | English | Portuguese |
+|---|---|---|---|
+| `FAMILY` | Familia | Family | Família |
+| `FRIENDS` | Amigos | Friends | Amigos |
+| `WORK` | Trabajo | Work | Trabalho |
+
+<Tip>
+`normalizarCategoria()` performs a case-insensitive match, so data imported from external CSV files in any supported language will load correctly without manual correction.
+</Tip>
+
+## CSV file format
+
+The contact list is stored at a fixed location:
+
+```text
+c:/gestionContactos/datosContactos.csv
+```
+
+`personaDAO.prepararArchivo()` creates both the directory and the file with its header row if they do not yet exist.
+
+### Current format (6 columns)
+
+```text datosContactos.csv
+NOMBRE;TELEFONO;EMAIL;CATEGORIA;FAVORITO;FECHA_REGISTRO
+Ana García;+34 612 345 678;ana@example.com;FAMILY;true;2024-03-15
+Bob Smith;+1 555 0100;bob@example.com;WORK;false;2024-04-02
+```
+
+### Legacy format (5 columns)
+
+Files written by earlier versions of the application omit the `FECHA_REGISTRO` column:
+
+```text datosContactos.csv (legacy)
+NOMBRE;TELEFONO;EMAIL;CATEGORIA;FAVORITO
+Ana García;+34 612 345 678;ana@example.com;FAMILY;true
+Bob Smith;+1 555 0100;bob@example.com;WORK;false
+```
+
+### Backward compatibility
+
+`leerArchivo()` detects the number of columns in each data row and handles both formats:
+
+```java personaDAO.java
+// Inside leerArchivo() — parses a single data line
+String[] partes = linea.split(";", -1);
+if (partes.length == 6) {
+    // New format — parse fechaRegistro from column 5
+    LocalDate fecha = LocalDate.parse(partes[5].trim());
+    return new persona(partes[0], partes[1], partes[2],
+                       normalizarCategoria(partes[3]),
+                       Boolean.parseBoolean(partes[4].trim()),
+                       fecha);
+} else if (partes.length == 5) {
+    // Legacy format — fechaRegistro defaults to today
+    return new persona(partes[0], partes[1], partes[2],
+                       normalizarCategoria(partes[3]),
+                       Boolean.parseBoolean(partes[4].trim()));
+}
+```
+
+<Warning>
+When a legacy 5-column file is loaded and then saved by the current version, all contacts without an explicit registration date will receive today's date. This is a one-time migration and cannot be reversed.
+</Warning>
+
+### CSV escaping
+
+Values are written with RFC 4180 escaping via `armarLineaCsv(String[])` and `escaparCsv(String)`:
+
+- Fields containing the separator (`;`), double quotes (`"`), or newlines are wrapped in double quotes.
+- Existing double-quote characters inside a field are escaped as `""`.
+
+## `personaDAO` method reference
+
+| Method | Access | Signature | Description |
+|---|---|---|---|
+| Constructor | public | `personaDAO(persona)` | Initializes the DAO with the contact to operate on and sets the file path. |
+| `escribirArchivo` | public | `boolean escribirArchivo()` | Appends the current `persona` to the CSV file. Returns `false` if persona is null. |
+| `leerArchivo` | public | `List<persona> leerArchivo() throws IOException` | Reads the entire file, skips the header and blank lines, parses 5- or 6-column rows, normalizes categories. |
+| `actualizarContactos` | public | `void actualizarContactos(List<persona>) throws IOException` | Rewrites the entire CSV file from a provided list (used for edits and deletes). |
+| `exportarCsv` (default) | public | `void exportarCsv(File, List<persona>)` | Exports contacts to a user-chosen file using the default header row. |
+| `exportarCsv` (custom) | public | `void exportarCsv(File, String[], List<String[]>)` | Exports with caller-supplied column headers and pre-formatted row data. |
+| `prepararArchivo` | private | `void prepararArchivo()` | Creates the directory and file with header if they do not exist. Called from constructor. |
+| `normalizarCategoria` | private | `String normalizarCategoria(String)` | Maps a multilingual display name to a category code (`FAMILY`/`FRIENDS`/`WORK`). |
+| `armarLineaCsv` | private | `String armarLineaCsv(String[])` | Joins an array of values into a semicolon-delimited line with RFC 4180 escaping. |
+| `escaparCsv` | private | `String escaparCsv(String)` | Wraps and escapes a single field value per RFC 4180. |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Architecture overview" icon="sitemap" href="/architecture/overview">
+    Package structure, technology stack, and key design decisions.
+  </Card>
+  <Card title="MVC pattern implementation" icon="sliders" href="/architecture/mvc-pattern">
+    How the view exposes components and how the controller wires events.
+  </Card>
+</CardGroup>

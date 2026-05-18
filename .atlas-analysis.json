@@ -1,0 +1,100 @@
+{
+  "projectType": "frontend",
+  "projectName": "Contact Management App",
+  "projectDescription": "A Java Swing desktop application for managing contacts with MVC architecture, multilingual support, CSV persistence, and concurrent background operations.",
+  "theme": "almond",
+  "primaryColor": "#2563EB",
+  "lightColor": "#EEF2F7",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "guide/managing-contacts",
+              "guide/filtering-search",
+              "guide/favorites",
+              "guide/statistics"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/keyboard-shortcuts",
+              "features/multilingual",
+              "features/csv-export",
+              "features/concurrency"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Reference",
+        "groups": [
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/mvc-pattern",
+              "architecture/data-model"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/controller",
+              "components/view",
+              "components/dao"
+            ]
+          },
+          {
+            "group": "Building & Running",
+            "pages": [
+              "building/prerequisites",
+              "building/maven-build",
+              "building/manual-build"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Full CRUD contact management (add, update, delete)",
+    "Real-time text and category filtering with async search",
+    "Favorites system with visual star indicator",
+    "Statistics dashboard with bar and pie charts",
+    "CSV import/export with thread-safe concurrent export",
+    "Multilingual UI supporting Spanish, English, and Portuguese",
+    "MVC architecture with clean separation of concerns",
+    "Keyboard shortcuts (Ctrl+S, Ctrl+N, Delete, Ctrl+E, Ctrl+F)",
+    "Right-click context menu for quick actions",
+    "FlatLaf modern look and feel with custom theme",
+    "Background operations via SwingWorker to keep UI responsive",
+    "Duplicate contact detection with async validation",
+    "ReentrantLock-based edit locking to prevent concurrent modifications"
+  ],
+  "publicApiSurface": [
+    "persona(String nombre, String telefono, String email, String categoria, boolean favorito)",
+    "persona.datosContacto() — serializes contact to CSV line",
+    "persona.comoFilaTabla() — returns Object[] for JTable row",
+    "personaDAO.escribirArchivo() — appends contact to storage file",
+    "personaDAO.leerArchivo() — reads and parses all contacts from file",
+    "personaDAO.actualizarContactos(List<persona>) — rewrites full contact list",
+    "personaDAO.exportarCsv(File, List<persona>) — exports contacts to CSV",
+    "logica_ventana(ventana) — wires MVC controller to view",
+    "ThemeManager.setupLookAndFeel() — initializes FlatLaf theme",
+    "I18n.setLanguage(String) — switches active UI language",
+    "I18n.t(String key) — resolves i18n message key to current-locale string"
+  ]
+}

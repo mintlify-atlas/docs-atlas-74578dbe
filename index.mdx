@@ -1,133 +1,65 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Contact Management App: manage contacts with Java Swing"
+description: "A Java Swing desktop app for organizing contacts with MVC architecture, multilingual support, CSV persistence, and thread-safe background operations."
 ---
 
-## Setting up
+Contact Management App is a full-featured Java Swing desktop application for organizing personal and professional contacts. It combines a clean, modern UI powered by FlatLaf with a well-structured MVC architecture, real-time filtering, multilingual support, and thread-safe concurrent operations that keep the interface responsive at all times.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get Started" icon="rocket" href="/introduction">
+    Learn what the app does and how to get it running on your machine.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Build and launch the app in minutes using Maven or the manual compile path.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="User Guide" icon="book" href="/guide/managing-contacts">
+    Step-by-step instructions for adding, editing, filtering, and exporting contacts.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Developer Reference" icon="code" href="/architecture/overview">
+    Explore the MVC architecture, data model, and source-level component docs.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Key features
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Full CRUD management" icon="address-book">
+    Add, update, and delete contacts with name, phone, email, category, and registration date.
+  </Card>
+  <Card title="Real-time search & filters" icon="magnifying-glass">
+    Async text search with category filtering — no UI freeze even on large contact lists.
+  </Card>
+  <Card title="Favorites system" icon="star">
+    Mark contacts as favorites and instantly see star indicators in the table.
+  </Card>
+  <Card title="Statistics dashboard" icon="chart-bar">
+    Live bar and pie charts breaking down contacts by category and favorite status.
+  </Card>
+  <Card title="CSV export" icon="file-csv">
+    Export visible (filtered) contacts to CSV with thread-safe concurrent execution.
+  </Card>
+  <Card title="Multilingual UI" icon="language">
+    Switch between Spanish, English, and Portuguese at runtime without restarting.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Getting started
 
-## Make your content agent ready
+<Steps>
+  <Step title="Check prerequisites">
+    Ensure you have Java 17+ and Maven 3.x installed. See [Prerequisites](/building/prerequisites) for details.
+  </Step>
+  <Step title="Build the application">
+    Run `mvn clean package` in the project root to compile and package all dependencies.
+  </Step>
+  <Step title="Launch the app">
+    Execute `java -cp "out;lib/flatlaf-3.6.jar;..." vista.ventana` or use the Maven-packaged JAR.
+  </Step>
+  <Step title="Add your first contact">
+    Fill in name, phone, email, and category in the Contacts tab, then press **New** or `Ctrl+S`.
+  </Step>
+</Steps>
 
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Contacts are stored locally at `c:/gestionContactos/datosContactos.csv`. The directory is created automatically on first launch.
+</Note>
